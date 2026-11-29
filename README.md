@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ATSCraft — ATS-Friendly CV Studio & Client-Side Importer
 
-## Getting Started
+**ATSCraft** adalah aplikasi web editor dan pembenah CV ramah ATS (*Applicant Tracking System*) bergaya *split-screen*: buat CV dari awal atau unggah CV lama (**PDF teks maupun foto/screenshot dari galeri**), evaluasi dengan **ATS Readiness Score**, rapikan struktur lewat editor drag-and-drop, lalu ekspor sebagai **PDF A4 vektor** (*selectable text*).
 
-First, run the development server:
+Seluruh pemrosesan dokumen berjalan **100% di browser (client-side)** tanpa server, tanpa login, dan tanpa API key.
+
+## Fitur Utama
+
+- **Upload & Perbaiki CV 100% di Browser**
+  - Ekstraksi teks PDF multi-halaman langsung di sisi client menggunakan `pdfjs-dist` (`public/pdf.worker.min.mjs`).
+  - OCR gambar & screenshot galeri (`JPG`, `PNG`, `WebP`) langsung di browser menggunakan `tesseract.js` (`eng+ind` dengan fallback `eng`) lengkap dengan indikator progres bertahap.
+  - *Heuristic bilingual parser* (Indonesia & Inggris) untuk memetakan kontak, tautan profesional, ringkasan, pengalaman, proyek, pendidikan, dan keahlian, disertai tab tinjauan & teks mentah sebelum diterapkan.
+- **Real-Time ATS Readiness Scorer (0–100)**
+  - Menilai kelengkapan kontak, tautan profesional, panjang ringkasan ideal (25–75 kata), struktur pengalaman/proyek, metrik dampak terukur, dan kategorisasi keahlian — lengkap dengan tombol lompat langsung ke seksi terkait.
+- **Split-Screen Editor & Drag-and-Drop Section Reordering**
+  - Urutkan seksi CV secara real-time dengan `@dnd-kit`, toggle tampilkan/sembunyikan seksi tanpa menghapus data, serta indikator metrik terukur pada tiap poin pencapaian.
+  - Mode *split-screen* 50/50 di desktop dan *tab switcher* (`Editor` | `Preview CV` | `Skor ATS`) di layar mobile.
+- **Before vs After CV Comparison & Quick Fix Helper**
+  - Snapshot otomatis `originalCV` dan `originalScore` setiap kali Anda mengunggah CV atau mencoba **Contoh CV Bermasalah**.
+  - Mode **Before vs After** menampilkan **Impact Summary Bar** (mis. `Skor ATS: 35 → 90 (+55 poin)`), daftar perbaikan terdeteksi, serta perbandingan kertas A4 *side-by-side* di desktop (atau toggle *Before/After* di layar sempit).
+  - Tombol **Bantu Perbaiki** pada audit ATS mengarahkan langsung ke seksi terkait disertai formula siap pakai (*Action Verb + Konteks + Metrik Terukur*).
+- **Live A4 Preview & Vector PDF Export**
+  - Dua template ATS single-column (`Classic ATS` dengan `Source Serif 4` ala Jake's Resume & `Modern Minimal` dengan `Inter`), proporsi cetak A4 `210mm × 297mm`, indikator *1 Halaman A4*, garis batas halaman 1 otomatis, kontrol zoom (`Fit`, `75%`, `100%`), serta ekspor PDF vektor menggunakan `react-to-print` (`@page` + `break-inside: avoid`).
+- **Portabilitas & Demo Instan**
+  - Persistensi otomatis `localStorage`, tombol **Coba Contoh CV Bermasalah**, **Reset Data Demo**, serta **Export / Import JSON** tervalidasi Zod.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, TypeScript, Turbopack)
+- **Styling & UI:** Tailwind CSS v4, shadcn/ui (Radix UI primitives), Lucide Icons, `next-themes`
+- **State & Form:** Zustand (`persist`), React Hook Form, Zod
+- **Interaktivitas & Dokumen:** `@dnd-kit/core`, `@dnd-kit/sortable`, `pdfjs-dist`, `tesseract.js`, `react-to-print`
+
+## Menjalankan Secara Lokal
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka [http://localhost:3000](http://localhost:3000) di browser Anda.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build Produksi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-## Learn More
+> **Catatan:** Skrip `postinstall` otomatis menyalin `pdf.worker.min.mjs` dari `node_modules/pdfjs-dist/build/` ke folder `public/` agar PDF parser bekerja lintas platform (termasuk saat deploy ke Vercel).
 
-To learn more about Next.js, take a look at the following resources:
+## Tips Cetak PDF Bersih
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Saat mengklik **Download PDF**, pastikan opsi **"Headers and footers"** pada dialog print browser dalam keadaan nonaktif agar tanggal/URL browser tidak tercetak di tepi halaman A4.

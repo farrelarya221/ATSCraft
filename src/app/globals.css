@@ -1,26 +1,199 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ui-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ui-mono), ui-monospace, monospace;
+  --font-heading: var(--font-ui-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-cv-sans: var(--font-cv-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-cv-serif: var(--font-cv-source-serif), Georgia, serif;
+  --color-editor-bg: var(--editor-bg);
+  --color-desk: var(--desk);
+  --color-ats-good: var(--ats-good);
+  --color-ats-good-bg: var(--ats-good-bg);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  color-scheme: light;
+  /* Light Mode — Crisp Studio Paper */
+  --background: #F1F5F9;
+  --desk: #F1F5F9;
+  --editor-bg: #F8FAFC;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --primary: #2563EB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E2E8F0;
+  --secondary-foreground: #0F172A;
+  --muted: #F1F5F9;
+  --muted-foreground: #64748B;
+  --accent: #EFF6FF;
+  --accent-foreground: #1D4ED8;
+  --ats-good: #059669;
+  --ats-good-bg: #ECFDF5;
+  --destructive: #DC2626;
+  --border: #E2E8F0;
+  --input: #CBD5E1;
+  --ring: #3B82F6;
+  --radius: 0.625rem;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Dark Mode — 4-Level Obsidian Slate Elevation */
+  --background: #090B10;
+  --desk: #090B10;
+  --editor-bg: #11141B;
+  --card: #181C26;
+  --card-foreground: #F8FAFC;
+  --popover: #1F2430;
+  --popover-foreground: #F8FAFC;
+  --primary: #2563EB;
+  --primary-foreground: #FFFFFF;
+  --secondary: #181C26;
+  --secondary-foreground: #F8FAFC;
+  --muted: #181C26;
+  --muted-foreground: #94A3B8;
+  --accent: rgba(59, 130, 246, 0.12);
+  --accent-foreground: #60A5FA;
+  --ats-good: #34D399;
+  --ats-good-bg: rgba(52, 211, 153, 0.12);
+  --destructive: #F87171;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.11);
+  --ring: #3B82F6;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted-foreground) 26%, transparent);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Subtle Radial Spotlight on Dark Desk Canvas */
+.desk-canvas {
+  background-color: var(--desk);
+}
+
+.dark .desk-canvas {
+  background-image: radial-gradient(
+    ellipse 68% 58% at 50% 42%,
+    rgba(59, 130, 246, 0.07),
+    rgba(255, 255, 255, 0.025) 48%,
+    transparent 76%
+  );
+}
+
+/* Recruiter-Grade A4 Sheet (Always Pure White, Multi-Page Flow) */
+.cv-paper {
+  background-color: #ffffff;
+  color: #111111;
+  width: 210mm;
+  min-height: 297mm;
+  height: auto;
+  padding: 12mm 14mm;
+  box-sizing: border-box;
+}
+
+.cv-item-block {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.cv-section-heading {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0 !important;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-paper {
+    width: 210mm !important;
+    min-height: auto !important;
+    padding: 12mm 14mm !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .cv-page-guide {
+    display: none !important;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
 }
