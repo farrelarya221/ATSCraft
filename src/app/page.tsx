@@ -64,13 +64,24 @@ export default function HomePage() {
         .cv-paper {
           width: 210mm !important;
           min-height: auto !important;
-          padding: 12mm 14mm !important;
+          padding: 0 14mm !important;
           margin: 0 !important;
+          position: static !important;
+          transform: none !important;
+          pointer-events: auto !important;
           box-shadow: none !important;
           border: none !important;
           border-radius: 0 !important;
-          box-decoration-break: clone;
-          -webkit-box-decoration-break: clone;
+          box-decoration-break: slice !important;
+          -webkit-box-decoration-break: slice !important;
+        }
+        a,
+        a[href] {
+          pointer-events: auto !important;
+          position: static !important;
+          transform: none !important;
+          display: inline !important;
+          cursor: pointer !important;
         }
       }
     `,
@@ -231,7 +242,7 @@ export default function HomePage() {
 
       {/* Offscreen unscaled A4 target dedicated to vector PDF export via react-to-print */}
       <div
-        className="fixed -left-[10000px] top-0 pointer-events-none"
+        className="fixed -left-[10000px] top-0"
         aria-hidden="true"
       >
         <CVDocument ref={printRef} cv={cv} />

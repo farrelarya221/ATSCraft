@@ -183,14 +183,16 @@ export function ModernTemplate({ cv }: TemplateProps) {
                         {item.name || "Nama Proyek"}
                       </h3>
                       {item.link?.trim() && (
-                        <a
-                          href={normalizeUrl(item.link)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[8.5pt] text-[#4B5563] underline underline-offset-2 shrink-0"
-                        >
-                          {formatDisplayUrl(item.link)}
-                        </a>
+                        <span className="shrink-0">
+                          <a
+                            href={normalizeUrl(item.link)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[8.5pt] text-[#4B5563] underline underline-offset-2"
+                          >
+                            {formatDisplayUrl(item.link)}
+                          </a>
+                        </span>
                       )}
                     </div>
                     {item.techStack.trim() && (
@@ -301,14 +303,16 @@ export function ModernTemplate({ cv }: TemplateProps) {
                         {cert.issuer}
                       </p>
                       {cert.url?.trim() && (
-                        <a
-                          href={normalizeUrl(cert.url)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[8.5pt] text-[#111111] underline underline-offset-2 shrink-0"
-                        >
-                          Lihat Sertifikat ↗
-                        </a>
+                        <span className="shrink-0">
+                          <a
+                            href={normalizeUrl(cert.url)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-[8.5pt] text-[#111111] underline underline-offset-2"
+                          >
+                            Lihat Sertifikat ↗
+                          </a>
+                        </span>
                       )}
                     </div>
                   )}
@@ -341,14 +345,16 @@ export function ModernTemplate({ cv }: TemplateProps) {
                   </span>
                 )}
                 {item.href ? (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-[#111111] hover:underline"
-                  >
-                    {item.label}
-                  </a>
+                  <span>
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-[#111111] hover:underline"
+                    >
+                      {item.label}
+                    </a>
+                  </span>
                 ) : (
                   <span>{item.label}</span>
                 )}

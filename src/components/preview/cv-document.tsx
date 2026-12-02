@@ -29,11 +29,30 @@ export const CVDocument = React.forwardRef<HTMLDivElement, CVDocumentProps>(
           className
         )}
       >
-        {cv.template === "modern" ? (
-          <ModernTemplate cv={cv} />
-        ) : (
-          <ClassicTemplate cv={cv} />
-        )}
+        {/* Wrap CV content in a print-safe layout table so multi-page PDFs keep 12mm top/bottom margins with @page { margin: 0 } without box-decoration-break: clone */}
+        <table className="w-full border-collapse table-fixed">
+          <thead className="hidden print:table-header-group" aria-hidden="true">
+            <tr>
+              <td className="h-[12mm] p-0" />
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td className="p-0 align-top">
+                {cv.template === "modern" ? (
+                  <ModernTemplate cv={cv} />
+                ) : (
+                  <ClassicTemplate cv={cv} />
+                )}
+              </td>
+            </tr>
+          </tbody>
+          <tfoot className="hidden print:table-footer-group" aria-hidden="true">
+            <tr>
+              <td className="h-[12mm] p-0" />
+            </tr>
+          </tfoot>
+        </table>
 
         {/* Non-print dashed page break indicators every 297mm */}
         {breakIndices.map((pageIndex) => (

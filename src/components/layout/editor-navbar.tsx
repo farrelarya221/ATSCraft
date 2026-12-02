@@ -306,7 +306,7 @@ export function EditorNavbar({
               <div className="space-y-0.5">
                 <p className="text-xs font-medium">Download PDF (.pdf)</p>
                 <p className="text-[11px] text-muted-foreground">
-                  Teks vektor A4 multi-halaman bersih
+                  Pilih tujuan &quot;Save as PDF&quot; (bukan Microsoft Print to PDF) agar link tetap bisa diklik
                 </p>
               </div>
             </DropdownMenuItem>
