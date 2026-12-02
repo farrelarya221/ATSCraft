@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useReactToPrint } from "react-to-print";
 import { Eye, FileEdit, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { EditorPanel } from "@/components/editor/editor-panel";
@@ -32,63 +31,34 @@ export default function HomePage() {
   const [uploadModalOpen, setUploadModalOpen] = React.useState(false);
   const [mobileTab, setMobileTab] = React.useState<MobileTab>("edit");
 
-  const printRef = React.useRef<HTMLDivElement>(null);
-
   React.useEffect(() => {
     void useCVStore.persist.rehydrate();
   }, []);
 
   const atsResult = React.useMemo(() => evaluateATSScore(cv), [cv]);
 
-  const handlePrintPDF = useReactToPrint({
-    contentRef: printRef,
-    documentTitle: () => {
-      const slug = (cv.personalInfo.fullName || "CV-ATSCraft")
-        .trim()
-        .replace(/\s+/g, "_");
-      return `${slug}_CV_ATS`;
-    },
-    pageStyle: `
-      @page {
-        size: A4 portrait;
-        margin: 0 !important;
-      }
-      @media print {
-        html, body {
-          margin: 0 !important;
-          padding: 0 !important;
-          background: #ffffff !important;
-          -webkit-print-color-adjust: exact;
-          print-color-adjust: exact;
-        }
-        .cv-paper {
-          width: 210mm !important;
-          min-height: auto !important;
-          padding: 0 14mm !important;
-          margin: 0 !important;
-          position: static !important;
-          transform: none !important;
-          pointer-events: auto !important;
-          box-shadow: none !important;
-          border: none !important;
-          border-radius: 0 !important;
-          box-decoration-break: slice !important;
-          -webkit-box-decoration-break: slice !important;
-        }
-        a,
-        a[href] {
-          pointer-events: auto !important;
-          position: static !important;
-          transform: none !important;
-          display: inline !important;
-          cursor: pointer !important;
-        }
-      }
-    `,
-    onPrintError: () => {
-      toast.error("Gagal membuka dialog cetak PDF browser.");
-    },
-  });
+  const handlePrintPDF = React.useCallback(() => {
+    const previousTitle = document.title;
+    const slug = (cv.personalInfo.fullName || "CV-ATSCraft")
+      .trim()
+      .replace(/\s+/g, "_");
+    document.title = `${slug}_CV_ATS`;
+
+    const restoreTitle = () => {
+      document.title = previousTitle;
+      window.removeEventListener("afterprint", restoreTitle);
+    };
+    window.addEventListener("afterprint", restoreTitle);
+
+    toast.info('Pilih tujuan "Save as PDF" di dialog cetak browser', {
+      description:
+        'Jangan pilih "Microsoft Print to PDF" karena menghapus link dan lapisan teks ATS.',
+    });
+
+    window.requestAnimationFrame(() => {
+      window.print();
+    });
+  }, [cv.personalInfo.fullName]);
 
   const handleHelpFix = (
     checkId: ATSCheckId,
@@ -144,14 +114,15 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-background">
-      {/* Zona A — Calm Top Bar (48px) */}
-      <EditorNavbar
-        atsResult={atsResult}
-        onOpenATSModal={() => setAtsModalOpen(true)}
-        onOpenUploadModal={() => setUploadModalOpen(true)}
-        onDownloadPDF={() => handlePrintPDF()}
-      />
+    <>
+      <div className="no-print flex flex-col h-screen overflow-hidden bg-background">
+        {/* Zona A — Calm Top Bar (48px) */}
+        <EditorNavbar
+          atsResult={atsResult}
+          onOpenATSModal={() => setAtsModalOpen(true)}
+          onOpenUploadModal={() => setUploadModalOpen(true)}
+          onDownloadPDF={handlePrintPDF}
+        />
 
       {/* Desktop 3-Zone Studio Workspace (lg+) */}
       <main className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
@@ -240,13 +211,6 @@ export default function HomePage() {
         </nav>
       </main>
 
-      {/* Offscreen unscaled A4 target dedicated to vector PDF export via react-to-print */}
-      <div
-        className="fixed -left-[10000px] top-0"
-        aria-hidden="true"
-      >
-        <CVDocument ref={printRef} cv={cv} />
-      </div>
 
       {/* Modals */}
       <ATSScoreDialog
@@ -262,6 +226,12 @@ export default function HomePage() {
         onOpenChange={setUploadModalOpen}
         onApplyParsed={handleApplyParsedCV}
       />
-    </div>
+      </div>
+
+      {/* Top-level print sheet (direct window.print avoids Chromium iframe PDF link stripping) */}
+      <div className="print-only-cv hidden print:block bg-white text-[#111111]">
+        <CVDocument cv={cv} />
+      </div>
+    </>
   );
 }

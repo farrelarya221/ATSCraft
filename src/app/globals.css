@@ -162,18 +162,31 @@
 @media print {
   html,
   body {
+    display: block !important;
     background: #ffffff !important;
     color: #111111 !important;
+    color-scheme: light !important;
+    width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  .no-print {
+  .no-print,
+  [data-sonner-toaster],
+  [data-radix-portal] {
     display: none !important;
+  }
+
+  .print-only-cv {
+    display: block !important;
+    width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .cv-paper {
